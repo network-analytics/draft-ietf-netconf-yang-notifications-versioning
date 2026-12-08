@@ -133,8 +133,9 @@
 
       <t>This document extends the current YANG Notifications Subscription
       mechanism to allow Subscriptions to be constrained either to a
-      specific YANG module revision or to the latest semantic version of a
-      module that preserves backward compatibility.</t>
+      specific YANG module revision or to a minimum YANG module semantic
+      version, also accepting any later backward-compatible version of
+      that module.</t>
 
       <t>The Subscription state change 'subscription-started' and
       'subscription-modified' Notification messages are also extended to
@@ -1218,9 +1219,11 @@ module ietf-yang-push-revision {
     base sn:modify-subscription-error;
     base sn:subscription-terminated-reason;
     description
-      "Specific version not supported. This failure can be due to 
-      subscribing to a specific version not supported by the
-      publisher.";
+      "Version not supported. The publisher supports neither the
+      requested YANG module semantic version nor a later
+      backward-compatible semantic version of that module, when
+      the subscription is established or modified, or after the
+      module has changed.";
   }
 
   grouping yang-push-module-version-subs {
