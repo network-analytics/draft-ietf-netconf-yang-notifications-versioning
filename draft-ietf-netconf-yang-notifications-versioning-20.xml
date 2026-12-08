@@ -171,9 +171,11 @@
       <t>The ability to <xref section="2.4" sectionFormat="of"
 			target="RFC8639">configure</xref> or establish a <xref
 			section="2.5" sectionFormat="of" target="RFC8639">Dynamic</xref>
-			Subscription can be constrained to particular module versions or
-			revisions using the following fields that are defined in the
-			'ietf-yang-push-revision' YANG module:</t>
+			Subscription, whether for event streams <xref target="RFC8639"/>
+			or datastore updates <xref target="RFC8641"/> can be constrained
+			to particular module versions or revisions using the following
+			fields that are defined in the 'ietf-yang-push-revision' YANG
+			module:</t>
 
       <dl>
         <dt>module:</dt>
@@ -193,8 +195,16 @@
       <dl>
         <dt>version:</dt>
 
-        <dd>Restricts the Subscription to the latest compatible YANG
-        module semantic version. Example: "2.0.0".</dd>
+        <dd>Restricts the Subscription to a YANG module semantic version
+        <xref target="I-D.ietf-netmod-yang-semver"/> that is equal to or
+				newer than the specified version and backward-compatible with it
+				(i.e., sharing the same MAJOR version number and having a MINOR
+				or PATCH version greater than or equal to the specified version,
+				without a non-backwards-compatible change). For example,
+				specifying "2.0.0" matches "2.0.0", "2.1.0", or "2.1.3",
+				provided no non-backward-compatible change occurred between
+				"2.0.0" and the publisher's version, and does not match "1.9.0"
+				or "3.0.0".</dd>
       </dl>
 
       <t>When a NETCONF client creates or modifies a Subscription,
@@ -241,20 +251,14 @@
 
             <td align="left" colspan="1" rowspan="1">invalid-value</td>
           </tr>
-
-          <tr>
-            <td align="left" colspan="1"
-            rowspan="1">incompatible-revision-and-version</td>
-
-            <td align="left" colspan="1" rowspan="1">invalid-value</td>
-          </tr>
         </tbody>
       </table>
 
       <t>The YANG-Push Publisher MUST send a subscription-terminated
 			notification if the 'revision' or 'version' of the YANG module
 			name in the Subscription policy configuration no longer matches
-			with the YANG library <xref target="RFC8525"/>.</t>
+			with the YANG library <xref target="RFC8525"/> such as after
+			system startup.</t>
 
       <t><xref target="dynamic_subscription_establish_sub_example_xml_fig"/>
       provides an example of a Dynamic periodic YANG-Push
@@ -409,6 +413,12 @@ vers"
         ]]></sourcecode>
       </figure>
 
+      <t>The constraint applies to both event-stream subscriptions <xref
+      target="RFC8639"/> and YANG-Push datastore subscriptions <xref
+      target="RFC8641"/>. For event-stream subscriptions, it constrains
+			the YANG module(s) defining the subscribed event notifications;
+			for datastore subscriptions, it constrains the YANG module(s)
+			associated with the subscribed datastore nodes.</t>
     </section>
 
     <section anchor="Subscription_State_Change_Extension"
@@ -608,8 +618,8 @@ module: ietf-system-capabilities
 				'subscription-started' and 'subscription-modified' Subscription
 				state change Notifications and the ability to define the
 				'revision' and 'version' in the 'establish-subscription' and
-				'modify-subscription' RPCs in the datastore push Subscription.
-				</t>
+				'modify-subscription' RPCs for event-stream and datastore push
+				Subscriptions.</t>
 
         <section anchor="Tree View" title="Tree View">
           <t>The following is the YANG tree diagram <xref
@@ -1091,7 +1101,7 @@ module: ietf-subscribed-notifications
         note.</t>
 
         <sourcecode type="yang" markers="true"
-        name="ietf-yang-push-revision@2026-10-05.yang"><![CDATA[
+        name="ietf-yang-push-revision@2026-12-08.yang"><![CDATA[
 module ietf-yang-push-revision {
   yang-version 1.1;
   namespace
@@ -1106,8 +1116,8 @@ module ietf-yang-push-revision {
   import ietf-yang-revisions {
     prefix rev;
     reference
-      "RFC YYYY: draft-ietf-netmod-yang-module-versioning,
-      Updated YANG Module Revision Handling";
+      "draft-ietf-netmod-yang-module-versioning: Updated YANG
+       Module Revision Handling";
   }
   import ietf-yang-types {
     prefix yang;
@@ -1118,8 +1128,7 @@ module ietf-yang-push-revision {
   import ietf-yang-semver {
     prefix ysv;
     reference
-      "RFC ZZZZ: draft-ietf-netmod-yang-semver, YANG Semantic
-      Versioning";
+      "I-D.ietf-netmod-yang-semver: YANG Semantic Versioning";
   }
   import ietf-yang-library {
     prefix yanglib;
@@ -1179,7 +1188,10 @@ module ietf-yang-push-revision {
     described in BCP 14 (RFC 2119) (RFC 8174) when, and only when,
     they appear in all capitals, as shown here.";
 
-  revision 2026-10-05 {
+  // RFC Ed.: update the ysv:version to "1.0.0" at publication
+  // and remove this note.
+  revision 2026-12-08 {
+    ysv:version "0.1.0";
     description
       "First revision";
     reference
@@ -1208,18 +1220,6 @@ module ietf-yang-push-revision {
       publisher.";
   }
 
-  identity incompatible-revision-and-version {
-    base sn:establish-subscription-error;
-    base sn:modify-subscription-error;
-    base sn:subscription-terminated-reason;
-    description
-      "The combination of revision and version are
-      incompatible. This failure happens when the revision and the
-      version are both specified in the RPC and the YANG
-      module supported by the publisher does not support one of
-      them.";
-  }
-
   grouping yang-push-module-version-subs {
     description
       "This grouping combines the module name, the revision and
@@ -1246,8 +1246,12 @@ module ietf-yang-push-revision {
         leaf version {
           type ysv:version;
           description
-            "This references the YANG module semantic version to be
-            sent in the subscription.";
+            "This references the minimum YANG module semantic version
+            required for the subscription. The publisher MUST support
+            this exact semantic version or a later backward-compatible
+            semantic version (same MAJOR version without a
+            non-backwards-compatible change) for the subscription to
+            succeed or remain active..";
         }
       }
     }	
@@ -1316,8 +1320,9 @@ module ietf-yang-push-revision {
     list module-version-subs {
       key "name";
       description
-        "List of yang-push-module-version-subs grouping. The
-        revision is configurable.";
+        "List of yang-push-module-version-subs grouping. This list
+         applies to both event-stream and datastore subscriptions.
+         The revision or version is configurable.";
       uses ypr:yang-push-module-version-subs;
     }
   }
@@ -1530,38 +1535,19 @@ module ietf-yang-push-revision {
       </t>
 
       <t>There are a number of data nodes defined in this YANG module
-      that are writable/creatable/deletable (i.e., "config true", which
-      is the default).  All writable data nodes are likely to be
-      reasonably sensitive or vulnerable in some network environments.
-      Write operations (e.g., edit-config) and delete operations to
-      these data nodes without proper protection or authentication can
-      have a negative effect on network operations. The following
-      subtrees and data nodes have particular
-      sensitivities/vulnerabilities:</t>
-
-      <ul>
-        <li>/sn:subscriptions/sn:subscription/ypr:module-version-subs</li>
-      </ul>
-
-      <t>An attacker could possibly infer the version of the network
-			operating system or other software in use.</t>
-		
-      <t>Some of the RPC or action operations in this YANG module may be
-      considered sensitive or vulnerable in some network environments.
-      It is thus important to control access to these operations.
-      Specifically, the following operations have particular
-      sensitivities/ vulnerabilities:</t>			
-
-      <ul>
-        <li>/sn:establish-subscription/sn:input/ypr:module-version-subs</li>
-        <li>/sn:modify-subscription/sn:input/ypr:module-version-subs</li>
-      </ul>			
-
-      <t>All listed entries in this section allow in a YANG-Push
-			Subscription to define the revision or version of a YANG module
-			name. Access control MUST be set so that only someone with proper
-			access permissions has the ability to access and modify this
-			resource.</t>
+			that are writable/creatable/deletable (i.e., "config true", which
+			is the default). All writable data nodes are likely to be
+			reasonably sensitive or vulnerable in some network environments.
+			Write operations (e.g., edit-config) and delete operations to
+			these data nodes without proper protection or authentication can
+			have a negative effect on network operations. There are no
+			particularly sensitive readable or writable data nodes nor there
+			are particularly sensitive RPC or action operations.</t>
+			
+			<t>Note that an attacker who can read subscription configurations
+			or notifications could possibly infer the version of the network
+			operating system or other software in use from the module revision
+			or version values.</t>
     </section>
 
     <section anchor="Acknowledgements" title="Acknowledgements">

@@ -81,10 +81,10 @@ Table of Contents
      8.2.  6WIND VSR . . . . . . . . . . . . . . . . . . . . . . . .  31
      8.3.  Cisco IOS XR  . . . . . . . . . . . . . . . . . . . . . .  31
    9.  Security Considerations . . . . . . . . . . . . . . . . . . .  32
-   10. Acknowledgements  . . . . . . . . . . . . . . . . . . . . . .  33
-   11. References  . . . . . . . . . . . . . . . . . . . . . . . . .  33
-     11.1.  Normative References . . . . . . . . . . . . . . . . . .  33
-     11.2.  Informative References . . . . . . . . . . . . . . . . .  35
+   10. Acknowledgements  . . . . . . . . . . . . . . . . . . . . . .  32
+   11. References  . . . . . . . . . . . . . . . . . . . . . . . . .  32
+     11.1.  Normative References . . . . . . . . . . . . . . . . . .  32
+     11.2.  Informative References . . . . . . . . . . . . . . . . .  34
    Authors' Addresses  . . . . . . . . . . . . . . . . . . . . . . .  36
 
 1.  Introduction
@@ -194,8 +194,9 @@ Internet-Draft        YANG Notifications Versioning        December 2026
 2.  Subscription Policy Extension
 
    The ability to Section 2.4 of configure [RFC8639] or establish a
-   Section 2.5 of Dynamic [RFC8639] Subscription can be constrained to
-   particular module versions or revisions using the following fields
+   Section 2.5 of Dynamic [RFC8639] Subscription, whether for event
+   streams [RFC8639] or datastore updates [RFC8641] can be constrained
+   to particular module versions or revisions using the following fields
    that are defined in the 'ietf-yang-push-revision' YANG module:
 
    module:  Specifies the YANG module names to which the Subscription is
@@ -205,8 +206,25 @@ Internet-Draft        YANG Notifications Versioning        December 2026
    revision:  Restricts the Subscription to a specific YANG module
       revision.  Example: "2014-05-08".
 
-   version:  Restricts the Subscription to the latest compatible YANG
-      module semantic version.  Example: "2.0.0".
+   version:  Restricts the Subscription to a YANG module semantic
+      version [I-D.ietf-netmod-yang-semver] that is equal to or newer
+      than the specified version and backward-compatible with it (i.e.,
+      sharing the same MAJOR version number and having a MINOR or PATCH
+      version greater than or equal to the specified version, without a
+      non-backwards-compatible change).  For example, specifying "2.0.0"
+      matches "2.0.0", "2.1.0", or "2.1.3", provided no non-backward-
+      compatible change occurred between "2.0.0" and the publisher's
+      version, and does not match "1.9.0" or "3.0.0".
+
+
+
+
+
+
+Graf, et al.              Expires 11 June 2027                  [Page 4]
+
+Internet-Draft        YANG Notifications Versioning        December 2026
+
 
    When a NETCONF client creates or modifies a Subscription, either by
    updating the Subscription configuration or by invoking the
@@ -218,34 +236,25 @@ Internet-Draft        YANG Notifications Versioning        December 2026
 
    *  an "error-type" node of "application".
 
-
-
-
-Graf, et al.              Expires 11 June 2027                  [Page 4]
-
-Internet-Draft        YANG Notifications Versioning        December 2026
-
-
    *  an "error-tag" node whose value is a string that corresponds to an
       identity associated with the error.
 
-         +===================================+==================+
-         | Error identity                    | Uses "error-tag" |
-         +===================================+==================+
-         | revision-unsupported              | invalid-value    |
-         +-----------------------------------+------------------+
-         | version-unsupported               | invalid-value    |
-         +-----------------------------------+------------------+
-         | incompatible-revision-and-version | invalid-value    |
-         +-----------------------------------+------------------+
+                +======================+==================+
+                | Error identity       | Uses "error-tag" |
+                +======================+==================+
+                | revision-unsupported | invalid-value    |
+                +----------------------+------------------+
+                | version-unsupported  | invalid-value    |
+                +----------------------+------------------+
 
-            Table 1: General Subscription Error Identities and
-                        Associated "error-tag" Use
+                    Table 1: General Subscription Error
+                   Identities and Associated "error-tag"
+                                    Use
 
    The YANG-Push Publisher MUST send a subscription-terminated
    notification if the 'revision' or 'version' of the YANG module name
    in the Subscription policy configuration no longer matches with the
-   YANG library [RFC8525].
+   YANG library [RFC8525] such as after system startup.
 
    Figure 1 provides an example of a Dynamic periodic YANG-Push
    "establish-subscription" RPC call with YANG revision and datastore-
@@ -253,15 +262,6 @@ Internet-Draft        YANG Notifications Versioning        December 2026
    accepted by the NETCONF Server and, alternatively, Figure 3 presents
    the error sent by the NETCONF Server when the revision is not
    supported.
-
-
-
-
-
-
-
-
-
 
 
 
@@ -450,6 +450,13 @@ Graf, et al.              Expires 11 June 2027                  [Page 8]
 Internet-Draft        YANG Notifications Versioning        December 2026
 
 
+   The constraint applies to both event-stream subscriptions [RFC8639]
+   and YANG-Push datastore subscriptions [RFC8641].  For event-stream
+   subscriptions, it constrains the YANG module(s) defining the
+   subscribed event notifications; for datastore subscriptions, it
+   constrains the YANG module(s) associated with the subscribed
+   datastore nodes.
+
 3.  Subscription State Change Notification Extension
 
    Besides the Subscription ID and the xpath or subtree filter
@@ -477,13 +484,6 @@ Internet-Draft        YANG Notifications Versioning        December 2026
    interfaces (per [RFC8343]).  This Subscription state change
    Notification message is encoded in XML [W3C.REC-xml-20081126] over
    the Network Configuration Protocol (NETCONF) as per [RFC8640].
-
-
-
-
-
-
-
 
 
 
@@ -681,8 +681,8 @@ Internet-Draft        YANG Notifications Versioning        December 2026
    'version' and 'yang-library-content-id' in the 'subscription-started'
    and 'subscription-modified' Subscription state change Notifications
    and the ability to define the 'revision' and 'version' in the
-   'establish-subscription' and 'modify-subscription' RPCs in the
-   datastore push Subscription.
+   'establish-subscription' and 'modify-subscription' RPCs for event-
+   stream and datastore push Subscriptions.
 
 5.1.1.  Tree View
 
@@ -1270,7 +1270,7 @@ Internet-Draft        YANG Notifications Versioning        December 2026
    and "RFC ZZZZ" with the RFC number assigned to
    [I-D.ietf-netmod-yang-semver], and remove this note.
 
-   <CODE BEGINS> file "ietf-yang-push-revision@2026-10-05.yang"
+   <CODE BEGINS> file "ietf-yang-push-revision@2026-12-08.yang"
    module ietf-yang-push-revision {
      yang-version 1.1;
      namespace
@@ -1293,8 +1293,8 @@ Internet-Draft        YANG Notifications Versioning        December 2026
      import ietf-yang-revisions {
        prefix rev;
        reference
-         "RFC YYYY: draft-ietf-netmod-yang-module-versioning,
-         Updated YANG Module Revision Handling";
+         "draft-ietf-netmod-yang-module-versioning: Updated YANG
+          Module Revision Handling";
      }
      import ietf-yang-types {
        prefix yang;
@@ -1305,8 +1305,7 @@ Internet-Draft        YANG Notifications Versioning        December 2026
      import ietf-yang-semver {
        prefix ysv;
        reference
-         "RFC ZZZZ: draft-ietf-netmod-yang-semver, YANG Semantic
-         Versioning";
+         "I-D.ietf-netmod-yang-semver: YANG Semantic Versioning";
      }
      import ietf-yang-library {
        prefix yanglib;
@@ -1338,6 +1337,7 @@ Internet-Draft        YANG Notifications Versioning        December 2026
                   Alex Huang Feng
                   <mailto:alex.huang-feng@t-systems.com>";
 
+     description
 
 
 
@@ -1346,7 +1346,6 @@ Graf, et al.              Expires 11 June 2027                 [Page 24]
 Internet-Draft        YANG Notifications Versioning        December 2026
 
 
-     description
        "Defines YANG-Push event notification header with the revision
        and the version. Adds the support of the revision and
        version selection in the YANG-Push subscription RPCs.
@@ -1374,7 +1373,10 @@ Internet-Draft        YANG Notifications Versioning        December 2026
        described in BCP 14 (RFC 2119) (RFC 8174) when, and only when,
        they appear in all capitals, as shown here.";
 
-     revision 2026-10-05 {
+     // RFC Ed.: update the ysv:version to "1.0.0" at publication
+     // and remove this note.
+     revision 2026-12-08 {
+       ysv:version "0.1.0";
        description
          "First revision";
        reference
@@ -1393,8 +1395,6 @@ Internet-Draft        YANG Notifications Versioning        December 2026
          publisher.";
      }
 
-     identity version-unsupported {
-
 
 
 Graf, et al.              Expires 11 June 2027                 [Page 25]
@@ -1402,6 +1402,7 @@ Graf, et al.              Expires 11 June 2027                 [Page 25]
 Internet-Draft        YANG Notifications Versioning        December 2026
 
 
+     identity version-unsupported {
        base sn:establish-subscription-error;
        base sn:modify-subscription-error;
        base sn:subscription-terminated-reason;
@@ -1409,18 +1410,6 @@ Internet-Draft        YANG Notifications Versioning        December 2026
          "Specific version not supported. This failure can be due to
          subscribing to a specific version not supported by the
          publisher.";
-     }
-
-     identity incompatible-revision-and-version {
-       base sn:establish-subscription-error;
-       base sn:modify-subscription-error;
-       base sn:subscription-terminated-reason;
-       description
-         "The combination of revision and version are
-         incompatible. This failure happens when the revision and the
-         version are both specified in the RPC and the YANG
-         module supported by the publisher does not support one of
-         them.";
      }
 
      grouping yang-push-module-version-subs {
@@ -1449,7 +1438,18 @@ Internet-Draft        YANG Notifications Versioning        December 2026
            leaf version {
              type ysv:version;
              description
-               "This references the YANG module semantic version to be
+               "This references the minimum YANG module semantic version
+               required for the subscription. The publisher MUST support
+               this exact semantic version or a later backward-compatible
+               semantic version (same MAJOR version without a
+               non-backwards-compatible change) for the subscription to
+               succeed or remain active..";
+           }
+         }
+       }
+     }
+
+     grouping yang-push-module-version-notif {
 
 
 
@@ -1458,13 +1458,6 @@ Graf, et al.              Expires 11 June 2027                 [Page 26]
 Internet-Draft        YANG Notifications Versioning        December 2026
 
 
-               sent in the subscription.";
-           }
-         }
-       }
-     }
-
-     grouping yang-push-module-version-notif {
        description
          "This grouping combines the module name, the revision and
          version leafs. This grouping is to be used for
@@ -1506,6 +1499,13 @@ Internet-Draft        YANG Notifications Versioning        December 2026
            "List of yang-push-module-version grouping. The revision is
            not configurable.";
          uses ypr:yang-push-module-version-notif;
+       }
+       leaf yang-library-content-id {
+         type leafref {
+           path "/yanglib:yang-library/yanglib:content-id";
+         }
+         config false;
+         description
 
 
 
@@ -1514,13 +1514,6 @@ Graf, et al.              Expires 11 June 2027                 [Page 27]
 Internet-Draft        YANG Notifications Versioning        December 2026
 
 
-       }
-       leaf yang-library-content-id {
-         type leafref {
-           path "/yanglib:yang-library/yanglib:content-id";
-         }
-         config false;
-         description
            "Contains the YANG library content identifier
            information.";
          reference
@@ -1535,8 +1528,9 @@ Internet-Draft        YANG Notifications Versioning        December 2026
        list module-version-subs {
          key "name";
          description
-           "List of yang-push-module-version-subs grouping. The
-           revision is configurable.";
+           "List of yang-push-module-version-subs grouping. This list
+            applies to both event-stream and datastore subscriptions.
+            The revision or version is configurable.";
          uses ypr:yang-push-module-version-subs;
        }
      }
@@ -1562,6 +1556,12 @@ Internet-Draft        YANG Notifications Versioning        December 2026
        description
          "Augment the subscription-started notification from the
          ietf-subscribed-notifications YANG module with the
+         yang-push-module-version-notif-list grouping.";
+       uses ypr:yang-push-module-version-notif-list;
+     }
+     augment "/sn:subscription-modified" {
+       description
+         "Augment the subscription-modified notification from the
 
 
 
@@ -1570,12 +1570,6 @@ Graf, et al.              Expires 11 June 2027                 [Page 28]
 Internet-Draft        YANG Notifications Versioning        December 2026
 
 
-         yang-push-module-version-notif-list grouping.";
-       uses ypr:yang-push-module-version-notif-list;
-     }
-     augment "/sn:subscription-modified" {
-       description
-         "Augment the subscription-modified notification from the
          ietf-subscribed-notifications YANG module with the
          yang-push-module-version-notif-list grouping.";
        uses ypr:yang-push-module-version-notif-list;
@@ -1618,6 +1612,12 @@ Internet-Draft        YANG Notifications Versioning        December 2026
    This document registers the following URIs in the "IETF XML Registry"
    [RFC3688]:
 
+     URI: urn:ietf:params:xml:ns:yang:ietf-yang-push-revision
+     Registrant Contact: The IESG.
+     XML: N/A; the requested URI is an XML namespace.
+
+
+
 
 
 
@@ -1625,10 +1625,6 @@ Graf, et al.              Expires 11 June 2027                 [Page 29]
 
 Internet-Draft        YANG Notifications Versioning        December 2026
 
-
-     URI: urn:ietf:params:xml:ns:yang:ietf-yang-push-revision
-     Registrant Contact: The IESG.
-     XML: N/A; the requested URI is an XML namespace.
 
 6.2.  YANG Module Name
 
@@ -1674,6 +1670,10 @@ Internet-Draft        YANG Notifications Versioning        December 2026
    MAY change without any corresponding change to the advertised module
    revisions or versions.  Therefore, the YANG Library content-id that
    is also included in the Subscription state change Notifications
+   allows the Receiver to detect if there were changes to the device
+   schema.  This includes changes not related to the Subscription path
+   as well.  Take Figure 6 as example.  The Subscription path is '/ietf-
+   interfaces:interfaces' and the listed YANG module name is 'ietf-
 
 
 
@@ -1682,10 +1682,6 @@ Graf, et al.              Expires 11 June 2027                 [Page 30]
 Internet-Draft        YANG Notifications Versioning        December 2026
 
 
-   allows the Receiver to detect if there were changes to the device
-   schema.  This includes changes not related to the Subscription path
-   as well.  Take Figure 6 as example.  The Subscription path is '/ietf-
-   interfaces:interfaces' and the listed YANG module name is 'ietf-
    interfaces' with revision '2018-02-20' and version '2.0.0'.  The
    'ietf-interfaces' YANG module is defined in Section 5 of [RFC8343]
    and imports the 'ietf-yang-types' YANG module.  If the 'ietf-
@@ -1733,6 +1729,10 @@ Internet-Draft        YANG Notifications Versioning        December 2026
 
 
 
+
+
+
+
 Graf, et al.              Expires 11 June 2027                 [Page 31]
 
 Internet-Draft        YANG Notifications Versioning        December 2026
@@ -1762,37 +1762,14 @@ Internet-Draft        YANG Notifications Versioning        December 2026
    sensitive or vulnerable in some network environments.  Write
    operations (e.g., edit-config) and delete operations to these data
    nodes without proper protection or authentication can have a negative
-   effect on network operations.  The following subtrees and data nodes
-   have particular sensitivities/vulnerabilities:
+   effect on network operations.  There are no particularly sensitive
+   readable or writable data nodes nor there are particularly sensitive
+   RPC or action operations.
 
-   *  /sn:subscriptions/sn:subscription/ypr:module-version-subs
-
-   An attacker could possibly infer the version of the network operating
-   system or other software in use.
-
-   Some of the RPC or action operations in this YANG module may be
-   considered sensitive or vulnerable in some network environments.  It
-   is thus important to control access to these operations.
-   Specifically, the following operations have particular sensitivities/
-   vulnerabilities:
-
-   *  /sn:establish-subscription/sn:input/ypr:module-version-subs
-
-   *  /sn:modify-subscription/sn:input/ypr:module-version-subs
-
-   All listed entries in this section allow in a YANG-Push Subscription
-   to define the revision or version of a YANG module name.  Access
-   control MUST be set so that only someone with proper access
-   permissions has the ability to access and modify this resource.
-
-
-
-
-
-Graf, et al.              Expires 11 June 2027                 [Page 32]
-
-Internet-Draft        YANG Notifications Versioning        December 2026
-
+   Note that an attacker who can read subscription configurations or
+   notifications could possibly infer the version of the network
+   operating system or other software in use from the module revision or
+   version values.
 
 10.  Acknowledgements
 
@@ -1809,6 +1786,14 @@ Internet-Draft        YANG Notifications Versioning        December 2026
    [I-D.ietf-netmod-yang-module-versioning]
               Wilton, R., Rahman, R., Lengyel, B., Clarke, J., and J.
               Sterne, "Updated YANG Module Revision Handling", Work in
+
+
+
+Graf, et al.              Expires 11 June 2027                 [Page 32]
+
+Internet-Draft        YANG Notifications Versioning        December 2026
+
+
               Progress, Internet-Draft, draft-ietf-netmod-yang-module-
               versioning-17, 29 June 2026,
               <https://datatracker.ietf.org/doc/html/draft-ietf-netmod-
@@ -1841,15 +1826,6 @@ Internet-Draft        YANG Notifications Versioning        December 2026
               (NETCONF)", RFC 6241, DOI 10.17487/RFC6241, June 2011,
               <https://www.rfc-editor.org/info/rfc6241>.
 
-
-
-
-
-Graf, et al.              Expires 11 June 2027                 [Page 33]
-
-Internet-Draft        YANG Notifications Versioning        December 2026
-
-
    [RFC7950]  Bjorklund, M., Ed., "The YANG 1.1 Data Modeling Language",
               RFC 7950, DOI 10.17487/RFC7950, August 2016,
               <https://www.rfc-editor.org/info/rfc7950>.
@@ -1866,6 +1842,13 @@ Internet-Draft        YANG Notifications Versioning        December 2026
               Access Control Model", STD 91, RFC 8341,
               DOI 10.17487/RFC8341, March 2018,
               <https://www.rfc-editor.org/info/rfc8341>.
+
+
+
+Graf, et al.              Expires 11 June 2027                 [Page 33]
+
+Internet-Draft        YANG Notifications Versioning        December 2026
+
 
    [RFC8342]  Bjorklund, M., Schoenwaelder, J., Shafer, P., Watsen, K.,
               and R. Wilton, "Network Management Datastore Architecture
@@ -1896,16 +1879,6 @@ Internet-Draft        YANG Notifications Versioning        December 2026
               Data Models", BCP 216, RFC 9907, DOI 10.17487/RFC9907,
               March 2026, <https://www.rfc-editor.org/info/rfc9907>.
 
-
-
-
-
-
-Graf, et al.              Expires 11 June 2027                 [Page 34]
-
-Internet-Draft        YANG Notifications Versioning        December 2026
-
-
    [RFC9911]  Schönwälder, J., Ed., "Common YANG Data Types", RFC 9911,
               DOI 10.17487/RFC9911, December 2025,
               <https://www.rfc-editor.org/info/rfc9911>.
@@ -1918,6 +1891,20 @@ Internet-Draft        YANG Notifications Versioning        December 2026
               draft-ietf-netconf-https-notif-16, 30 June 2026,
               <https://datatracker.ietf.org/doc/html/draft-ietf-netconf-
               https-notif-16>.
+
+
+
+
+
+
+
+
+
+
+Graf, et al.              Expires 11 June 2027                 [Page 34]
+
+Internet-Draft        YANG Notifications Versioning        December 2026
+
 
    [I-D.ietf-netconf-udp-notif]
               Feng, A. H., Francois, P., Zhou, T., Graf, T., and P.
@@ -1954,14 +1941,6 @@ Internet-Draft        YANG Notifications Versioning        December 2026
               Management", RFC 8343, DOI 10.17487/RFC8343, March 2018,
               <https://www.rfc-editor.org/info/rfc8343>.
 
-
-
-
-Graf, et al.              Expires 11 June 2027                 [Page 35]
-
-Internet-Draft        YANG Notifications Versioning        December 2026
-
-
    [RFC8526]  Bjorklund, M., Schoenwaelder, J., Shafer, P., Watsen, K.,
               and R. Wilton, "NETCONF Extensions to Support the Network
               Management Datastore Architecture", RFC 8526,
@@ -1973,6 +1952,15 @@ Internet-Draft        YANG Notifications Versioning        December 2026
               Management Datastore Architecture", RFC 8527,
               DOI 10.17487/RFC8527, March 2019,
               <https://www.rfc-editor.org/info/rfc8527>.
+
+
+
+
+
+Graf, et al.              Expires 11 June 2027                 [Page 35]
+
+Internet-Draft        YANG Notifications Versioning        December 2026
+
 
    [RFC8640]  Voit, E., Clemm, A., Gonzalez Prieto, A., Nilsen-Nygaard,
               E., and A. Tripathy, "Dynamic Subscription to YANG Events
@@ -2011,13 +1999,6 @@ Authors' Addresses
    Email: thomas.graf@swisscom.com
 
 
-
-
-Graf, et al.              Expires 11 June 2027                 [Page 36]
-
-Internet-Draft        YANG Notifications Versioning        December 2026
-
-
    Benoit Claise
    Everything OPS & Arrcus
    Email: benoit@everything-ops.net
@@ -2032,41 +2013,4 @@ Internet-Draft        YANG Notifications Versioning        December 2026
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-Graf, et al.              Expires 11 June 2027                 [Page 37]
+Graf, et al.              Expires 11 June 2027                 [Page 36]
