@@ -435,8 +435,11 @@ vers"
       <dl>
         <dt>module:</dt>
 
-        <dd>Describes the YANG module names from the Subscription path
-        for the related streamed content.</dd>
+        <dd>Describes the YANG module names for the related streamed
+        content: for datastore subscriptions, the YANG module(s)
+        associated with the subscribed datastore nodes; for event-stream
+        subscriptions, the YANG module(s) defining the subscribed event
+        notifications.</dd>
       </dl>
 
       <dl>
@@ -1165,9 +1168,15 @@ module ietf-yang-push-revision {
                <mailto:alex.huang-feng@t-systems.com>";
 
   description
-    "Defines YANG-Push event notification header with the revision
-    and the version. Adds the support of the revision and
-    version selection in the YANG-Push subscription RPCs.
+    "Extends the 'subscription-started' and
+    'subscription-modified' subscription state change
+    notifications with the YANG module revisions and versions
+    and the YANG library content identifier. Adds the selection
+    of a YANG module revision or version to the subscription
+    configuration and to the 'establish-subscription' and
+    'modify-subscription' RPCs, for both event-stream and
+    datastore subscriptions. Augments the subscription
+    capabilities to advertise the support of these extensions.
 
     Copyright (c) 2026 IETF Trust and the persons
     identified as authors of the code.  All rights reserved.
