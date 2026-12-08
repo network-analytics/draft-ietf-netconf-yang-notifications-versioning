@@ -147,7 +147,7 @@ module ietf-yang-push-revision {
             this exact semantic version or a later backward-compatible
             semantic version (same MAJOR version without a
             non-backwards-compatible change) for the subscription to
-            succeed or remain active..";
+            succeed or remain active.";
         }
       }
     }	

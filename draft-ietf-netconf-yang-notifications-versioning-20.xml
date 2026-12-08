@@ -168,14 +168,14 @@
 
     <section anchor="Subscription_Policy_Extension"
              title="Subscription Policy Extension">
-      <t>The ability to <xref section="2.4" sectionFormat="of"
-			target="RFC8639">configure</xref> or establish a <xref
-			section="2.5" sectionFormat="of" target="RFC8639">Dynamic</xref>
-			Subscription, whether for event streams <xref target="RFC8639"/>
-			or datastore updates <xref target="RFC8641"/> can be constrained
-			to particular module versions or revisions using the following
-			fields that are defined in the 'ietf-yang-push-revision' YANG
-			module:</t>
+      <t>The ability to configure a Configured Subscription (<xref
+			section="2.5" sectionFormat="of" target="RFC8639"/>) or establish
+			a Dynamic Subscription (<xref section="2.4" sectionFormat="of"
+			target="RFC8639"/>), whether for event streams <xref
+			target="RFC8639"/> or datastore updates  <xref target="RFC8641"/>,
+			can be constrained to particular module versions or revisions
+			using the following fields that are defined in the
+			'ietf-yang-push-revision' YANG module:</t>
 
       <dl>
         <dt>module:</dt>
@@ -189,7 +189,9 @@
         <dt>revision:</dt>
 
         <dd>Restricts the Subscription to a specific YANG module
-        revision. Example: "2014-05-08".</dd>
+				revision as specified in <xref section="7.1.9"
+				sectionFormat="of" target="RFC7950"/>. Example: "2014-05-08".
+				</dd>
       </dl>
 
       <dl>
@@ -1077,7 +1079,7 @@ module: ietf-subscribed-notifications
       </section>
 
       <section anchor="YANG Module" title="YANG Module">
-        <t>The YANG module defines three error identities, a list of
+        <t>The YANG module defines two error identities, a list of
         YANG module revisions or versions that augments the
         Subscription configuration and the 'establish-subscription'
         and 'modify-subscription' RPCs, and a list of YANG module
@@ -1251,7 +1253,7 @@ module ietf-yang-push-revision {
             this exact semantic version or a later backward-compatible
             semantic version (same MAJOR version without a
             non-backwards-compatible change) for the subscription to
-            succeed or remain active..";
+            succeed or remain active.";
         }
       }
     }	
@@ -1541,8 +1543,8 @@ module ietf-yang-push-revision {
 			Write operations (e.g., edit-config) and delete operations to
 			these data nodes without proper protection or authentication can
 			have a negative effect on network operations. There are no
-			particularly sensitive readable or writable data nodes nor there
-			are particularly sensitive RPC or action operations.</t>
+			particularly sensitive readable or writable data nodes nor are
+			there particularly sensitive RPC or action operations.</t>
 			
 			<t>Note that an attacker who can read subscription configurations
 			or notifications could possibly infer the version of the network

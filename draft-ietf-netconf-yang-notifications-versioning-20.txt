@@ -193,18 +193,20 @@ Internet-Draft        YANG Notifications Versioning        December 2026
 
 2.  Subscription Policy Extension
 
-   The ability to Section 2.4 of configure [RFC8639] or establish a
-   Section 2.5 of Dynamic [RFC8639] Subscription, whether for event
-   streams [RFC8639] or datastore updates [RFC8641] can be constrained
-   to particular module versions or revisions using the following fields
-   that are defined in the 'ietf-yang-push-revision' YANG module:
+   The ability to configure a Configured Subscription (Section 2.5 of
+   [RFC8639]) or establish a Dynamic Subscription (Section 2.4 of
+   [RFC8639]), whether for event streams [RFC8639] or datastore updates
+   [RFC8641], can be constrained to particular module versions or
+   revisions using the following fields that are defined in the 'ietf-
+   yang-push-revision' YANG module:
 
    module:  Specifies the YANG module names to which the Subscription is
       restricted, based on either a module revision or a semantic
       version.
 
    revision:  Restricts the Subscription to a specific YANG module
-      revision.  Example: "2014-05-08".
+      revision as specified in Section 7.1.9 of [RFC7950].  Example:
+      "2014-05-08".
 
    version:  Restricts the Subscription to a YANG module semantic
       version [I-D.ietf-netmod-yang-semver] that is equal to or newer
@@ -215,8 +217,6 @@ Internet-Draft        YANG Notifications Versioning        December 2026
       matches "2.0.0", "2.1.0", or "2.1.3", provided no non-backward-
       compatible change occurred between "2.0.0" and the publisher's
       version, and does not match "1.9.0" or "3.0.0".
-
-
 
 
 
@@ -1252,7 +1252,7 @@ Internet-Draft        YANG Notifications Versioning        December 2026
 
 5.2.  YANG Module
 
-   The YANG module defines three error identities, a list of YANG module
+   The YANG module defines two error identities, a list of YANG module
    revisions or versions that augments the Subscription configuration
    and the 'establish-subscription' and 'modify-subscription' RPCs, and
    a list of YANG module revisions and versions plus the YANG library
@@ -1443,7 +1443,7 @@ Internet-Draft        YANG Notifications Versioning        December 2026
                this exact semantic version or a later backward-compatible
                semantic version (same MAJOR version without a
                non-backwards-compatible change) for the subscription to
-               succeed or remain active..";
+               succeed or remain active.";
            }
          }
        }
@@ -1763,7 +1763,7 @@ Internet-Draft        YANG Notifications Versioning        December 2026
    operations (e.g., edit-config) and delete operations to these data
    nodes without proper protection or authentication can have a negative
    effect on network operations.  There are no particularly sensitive
-   readable or writable data nodes nor there are particularly sensitive
+   readable or writable data nodes nor are there particularly sensitive
    RPC or action operations.
 
    Note that an attacker who can read subscription configurations or
