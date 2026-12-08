@@ -200,11 +200,11 @@
         <dd>Restricts the Subscription to a YANG module semantic version
         <xref target="I-D.ietf-netmod-yang-semver"/> that is equal to or
 				newer than the specified version and backward-compatible with it
-				(i.e., sharing the same MAJOR version number and having a MINOR
-				or PATCH version greater than or equal to the specified version,
-				without a non-backwards-compatible change). For example,
+				(i.e., sharing the same MAJOR version number, with a MINOR.PATCH
+				version greater than or equal to that of the specified version,
+				and without a non-backwards-compatible change). For example,
 				specifying "2.0.0" matches "2.0.0", "2.1.0", or "2.1.3",
-				provided no non-backward-compatible change occurred between
+				provided no non-backwards-compatible change occurred between
 				"2.0.0" and the publisher's version, and does not match "1.9.0"
 				or "3.0.0".</dd>
       </dl>
@@ -1118,8 +1118,8 @@ module ietf-yang-push-revision {
   import ietf-yang-revisions {
     prefix rev;
     reference
-      "draft-ietf-netmod-yang-module-versioning: Updated YANG
-       Module Revision Handling";
+      "RFC YYYY: draft-ietf-netmod-yang-module-versioning,
+      Updated YANG Module Revision Handling";
   }
   import ietf-yang-types {
     prefix yang;
@@ -1130,7 +1130,8 @@ module ietf-yang-push-revision {
   import ietf-yang-semver {
     prefix ysv;
     reference
-      "I-D.ietf-netmod-yang-semver: YANG Semantic Versioning";
+      "RFC ZZZZ: draft-ietf-netmod-yang-semver, YANG Semantic
+      Versioning";
   }
   import ietf-yang-library {
     prefix yanglib;
@@ -1250,10 +1251,10 @@ module ietf-yang-push-revision {
           description
             "This references the minimum YANG module semantic version
             required for the subscription. The publisher MUST support
-            this exact semantic version or a later backward-compatible
-            semantic version (same MAJOR version without a
-            non-backwards-compatible change) for the subscription to
-            succeed or remain active.";
+            this exact semantic version or a later
+            backward-compatible semantic version (same MAJOR version
+            without a non-backwards-compatible change) for the
+            subscription to succeed or remain active.";
         }
       }
     }	
@@ -1439,9 +1440,14 @@ module ietf-yang-push-revision {
 			revision extensions in Subscription configuration and state change
 			notifications, it is expected that changes in YANG module version
 			and revision of a Subscription during Subscription lifecycle
-			accounts for changes in Subscription policy and therefore MUST
-			trigger 'subscription-modified' Subscription state change
-			Notifications.</t>
+			account for changes in Subscription policy. If the new revision
+			or version of a module still satisfies the Subscription's
+			'revision' or 'version' constraint for that module (<xref
+			target="Subscription_Policy_Extension"/>), or if no such
+			constraint is configured for that module, a
+			'subscription-modified' Subscription state change Notification
+			MUST be sent. Otherwise, the Subscription is terminated as
+			specified in <xref target="Subscription_Policy_Extension"/>.</t>
 
       <t>After observing a 'subscription-started' or
 			'subscription-modified' notification with a changed revision,
@@ -1543,8 +1549,12 @@ module ietf-yang-push-revision {
 			Write operations (e.g., edit-config) and delete operations to
 			these data nodes without proper protection or authentication can
 			have a negative effect on network operations. There are no
-			particularly sensitive readable or writable data nodes nor are
-			there particularly sensitive RPC or action operations.</t>
+			particularly sensitive writable data nodes.</t>
+
+			<t>There are no particularly sensitive readable data nodes.</t>
+
+			<t>There are no particularly sensitive RPC or action
+			operations.</t>
 			
 			<t>Note that an attacker who can read subscription configurations
 			or notifications could possibly infer the version of the network
@@ -1554,11 +1564,11 @@ module ietf-yang-push-revision {
 
     <section anchor="Acknowledgements" title="Acknowledgements">
       <t>The authors would like to thank Qiufang Ma, Robert Wilton,
-      Jian Ping Zhang, Robert Wills, Reshad Rahman, Camilo Cardona
+      Jian Ping Zhang, Robert Wills, Reshad Rahman, Camilo Cardona,
       Holger Keller, Gabriele Galimberti, Mohit P. Tahiliani, Per
 			Andersson, Mahesh Jethanandani, Christer Holmberg, Dave Thaler,
-			Andy Bierman, Saumya Dikshit and Robert Wills for their review
-			and valuable comments.</t>
+			Andy Bierman and Saumya Dikshit for their review and valuable
+			comments.</t>
     </section>
   </middle>
 
