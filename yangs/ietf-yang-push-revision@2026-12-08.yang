@@ -12,8 +12,7 @@ module ietf-yang-push-revision {
   import ietf-yang-revisions {
     prefix rev;
     reference
-      "draft-ietf-netmod-yang-module-versioning: Updated YANG
-       Module Revision Handling";
+      "RFC YYYY: Updated YANG Module Revision Handling";
   }
   import ietf-yang-types {
     prefix yang;
@@ -24,7 +23,7 @@ module ietf-yang-push-revision {
   import ietf-yang-semver {
     prefix ysv;
     reference
-      "I-D.ietf-netmod-yang-semver: YANG Semantic Versioning";
+      "RFC ZZZZ: YANG Semantic Versioning";
   }
   import ietf-yang-library {
     prefix yanglib;
@@ -46,7 +45,7 @@ module ietf-yang-push-revision {
 
   organization "IETF NETCONF (Network Configuration) Working Group";
   contact
-    "WG Web:   <http:/tools.ietf.org/wg/netconf/>
+    "WG Web:   <https://datatracker.ietf.org/wg/netconf/>
      WG List:  <mailto:netconf@ietf.org>
 
      Authors:  Thomas Graf
@@ -57,9 +56,15 @@ module ietf-yang-push-revision {
                <mailto:alex.huang-feng@t-systems.com>";
 
   description
-    "Defines YANG-Push event notification header with the revision
-    and the version. Adds the support of the revision and
-    version selection in the YANG-Push subscription RPCs.
+    "Extends the 'subscription-started' and
+    'subscription-modified' subscription state change
+    notifications with the YANG module revisions and versions
+    and the YANG library content identifier. Adds the selection
+    of a YANG module revision or version to the subscription
+    configuration and to the 'establish-subscription' and
+    'modify-subscription' RPCs, for both event-stream and
+    datastore subscriptions. Augments the subscription
+    capabilities to advertise the support of these extensions.
 
     Copyright (c) 2026 IETF Trust and the persons
     identified as authors of the code.  All rights reserved.
@@ -111,9 +116,11 @@ module ietf-yang-push-revision {
     base sn:modify-subscription-error;
     base sn:subscription-terminated-reason;
     description
-      "Specific version not supported. This failure can be due to 
-      subscribing to a specific version not supported by the
-      publisher.";
+      "Version not supported. The publisher supports neither the
+      requested YANG module semantic version nor a later
+      backward-compatible semantic version of that module, when
+      the subscription is established or modified, or after the
+      module has changed.";
   }
 
   grouping yang-push-module-version-subs {
@@ -134,8 +141,8 @@ module ietf-yang-push-revision {
         leaf revision {
           type rev:revision-date;
           description
-            "This references the YANG module revision to be sent in the
-            subscription.";
+            "This references the YANG module revision to be sent in
+            the subscription.";
         }
       }
       case version {
@@ -144,10 +151,10 @@ module ietf-yang-push-revision {
           description
             "This references the minimum YANG module semantic version
             required for the subscription. The publisher MUST support
-            this exact semantic version or a later backward-compatible
-            semantic version (same MAJOR version without a
-            non-backwards-compatible change) for the subscription to
-            succeed or remain active.";
+            this exact semantic version or a later
+            backward-compatible semantic version (same MAJOR version
+            without a non-backwards-compatible change) for the
+            subscription to succeed or remain active.";
         }
       }
     }	
@@ -265,7 +272,8 @@ module ietf-yang-push-revision {
   }
 
   // Subscription capabilities
-  augment "/sysc:system-capabilities/notc:subscription-capabilities" {
+  augment "/sysc:system-capabilities"
+        + "/notc:subscription-capabilities" {
     description
       "Add system level capabilities";
     leaf yang-push-module-revision-supported {

@@ -200,11 +200,11 @@
         <dd>Restricts the Subscription to a YANG module semantic version
         <xref target="I-D.ietf-netmod-yang-semver"/> that is equal to or
 				newer than the specified version and backward-compatible with it
-				(i.e., sharing the same MAJOR version number and having a MINOR
-				or PATCH version greater than or equal to the specified version,
-				without a non-backwards-compatible change). For example,
+				(i.e., sharing the same MAJOR version number, with a MINOR.PATCH
+        version greater than or equal to that of the specified version,
+				and without a non-backwards-compatible change). For example,
 				specifying "2.0.0" matches "2.0.0", "2.1.0", or "2.1.3",
-				provided no non-backward-compatible change occurred between
+				provided no non-backwards-compatible change occurred between
 				"2.0.0" and the publisher's version, and does not match "1.9.0"
 				or "3.0.0".</dd>
       </dl>
@@ -1120,8 +1120,7 @@ module ietf-yang-push-revision {
   import ietf-yang-revisions {
     prefix rev;
     reference
-      "draft-ietf-netmod-yang-module-versioning: Updated YANG
-       Module Revision Handling";
+      "RFC YYYY: Updated YANG Module Revision Handling";
   }
   import ietf-yang-types {
     prefix yang;
@@ -1132,7 +1131,7 @@ module ietf-yang-push-revision {
   import ietf-yang-semver {
     prefix ysv;
     reference
-      "I-D.ietf-netmod-yang-semver: YANG Semantic Versioning";
+      "RFC ZZZZ: YANG Semantic Versioning";
   }
   import ietf-yang-library {
     prefix yanglib;
@@ -1165,9 +1164,15 @@ module ietf-yang-push-revision {
                <mailto:alex.huang-feng@t-systems.com>";
 
   description
-    "Defines YANG-Push event notification header with the revision
-    and the version. Adds the support of the revision and
-    version selection in the YANG-Push subscription RPCs.
+    "Extends the 'subscription-started' and
+    'subscription-modified' subscription state change
+    notifications with the YANG module revisions and versions
+    and the YANG library content identifier. Adds the selection
+    of a YANG module revision or version to the subscription
+    configuration and to the 'establish-subscription' and
+    'modify-subscription' RPCs, for both event-stream and
+    datastore subscriptions. Augments the subscription
+    capabilities to advertise the support of these extensions.
 
     Copyright (c) 2026 IETF Trust and the persons
     identified as authors of the code.  All rights reserved.
@@ -1219,9 +1224,11 @@ module ietf-yang-push-revision {
     base sn:modify-subscription-error;
     base sn:subscription-terminated-reason;
     description
-      "Specific version not supported. This failure can be due to 
-      subscribing to a specific version not supported by the
-      publisher.";
+      "Version not supported. The publisher supports neither the
+      requested YANG module semantic version nor a later
+      backward-compatible semantic version of that module, when
+      the subscription is established or modified, or after the
+      module has changed.";
   }
 
   grouping yang-push-module-version-subs {
@@ -1252,10 +1259,10 @@ module ietf-yang-push-revision {
           description
             "This references the minimum YANG module semantic version
             required for the subscription. The publisher MUST support
-            this exact semantic version or a later backward-compatible
-            semantic version (same MAJOR version without a
-            non-backwards-compatible change) for the subscription to
-            succeed or remain active.";
+            this exact semantic version or a later
+            backward-compatible semantic version (same MAJOR version
+            without a non-backwards-compatible change) for the
+            subscription to succeed or remain active.";
         }
       }
     }	
@@ -1441,9 +1448,14 @@ module ietf-yang-push-revision {
 			revision extensions in Subscription configuration and state change
 			notifications, it is expected that changes in YANG module version
 			and revision of a Subscription during Subscription lifecycle
-			accounts for changes in Subscription policy and therefore MUST
-			trigger 'subscription-modified' Subscription state change
-			Notifications.</t>
+			account for changes in Subscription policy. If the new revision
+			or version of a module still satisfies the Subscription's
+			'revision' or 'version' constraint for that module (<xref
+			target="Subscription_Policy_Extension"/>), or if no such
+			constraint is configured for that module, a
+			'subscription-modified' Subscription state change Notification
+			MUST be sent. Otherwise, the Subscription is terminated as
+			specified in <xref target="Subscription_Policy_Extension"/>.</t>
 
       <t>After observing a 'subscription-started' or
 			'subscription-modified' notification with a changed revision,
@@ -1559,8 +1571,8 @@ module ietf-yang-push-revision {
       Jian Ping Zhang, Robert Wills, Reshad Rahman, Camilo Cardona
       Holger Keller, Gabriele Galimberti, Mohit P. Tahiliani, Per
 			Andersson, Mahesh Jethanandani, Christer Holmberg, Dave Thaler,
-			Andy Bierman, Saumya Dikshit and Robert Wills for their review
-			and valuable comments.</t>
+			Andy Bierman and Saumya Dikshit for their review and valuable
+      comments.</t>
     </section>
   </middle>
 
