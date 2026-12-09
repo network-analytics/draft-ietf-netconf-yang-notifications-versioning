@@ -254,7 +254,9 @@ Internet-Draft        YANG Notifications Versioning        December 2026
    The YANG-Push Publisher MUST send a subscription-terminated
    notification if the 'revision' or 'version' of the YANG module name
    in the Subscription policy configuration no longer matches with the
-   YANG library [RFC8525] such as after system startup.
+   YANG library [RFC8525].  A Configured Subscription that does not
+   match when it is evaluated, such as after system startup, is in the
+   "invalid" state (Section 2.5.1 of [RFC8639]).
 
    Figure 1 provides an example of a Dynamic periodic YANG-Push
    "establish-subscription" RPC call with YANG revision and datastore-
@@ -262,8 +264,6 @@ Internet-Draft        YANG Notifications Versioning        December 2026
    accepted by the NETCONF Server and, alternatively, Figure 3 presents
    the error sent by the NETCONF Server when the revision is not
    supported.
-
-
 
 
 

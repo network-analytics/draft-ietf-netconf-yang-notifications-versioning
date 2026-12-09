@@ -259,8 +259,10 @@
       <t>The YANG-Push Publisher MUST send a subscription-terminated
 			notification if the 'revision' or 'version' of the YANG module
 			name in the Subscription policy configuration no longer matches
-			with the YANG library <xref target="RFC8525"/> such as after
-			system startup.</t>
+			with the YANG library <xref target="RFC8525"/>. A Configured
+			Subscription that does not match when it is evaluated, such as
+			after system startup, is in the "invalid" state (<xref
+			section="2.5.1" sectionFormat="of" target="RFC8639"/>).</t>
 
       <t><xref target="dynamic_subscription_establish_sub_example_xml_fig"/>
       provides an example of a Dynamic periodic YANG-Push
