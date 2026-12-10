@@ -52,7 +52,7 @@
       </address>
     </author>
 
-    <date day="08" month="December" year="2026"/>
+    <date day="10" month="December" year="2026"/>
 
     <abstract>
       <t>This document defines a YANG module which extends the YANG-Push
